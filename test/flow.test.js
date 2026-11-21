@@ -69,3 +69,17 @@ describe("mode voir les modèles d'abord", () => {
     expect(p.taille).toBeUndefined();
   });
 });
+
+describe("matières", () => {
+  it("cuir / sky / velours → recherche directe sans taille", async () => {
+    const { canSearchDirectly, fastReply } = await import("../app/services/flow.server.js");
+    for (const [m, t] of [["Cuir", "cuir"], ["sky", "cuir"], ["pantalon en velours", "velours"], ["جلد", "cuir"]]) {
+      const msgs = [{ role: "user", content: m }];
+      expect(fastReply(msgs, "fr")).toBeNull();
+      const p = canSearchDirectly(msgs);
+      expect(p.type).toBe(t); expect(p.parcourir).toBe(true);
+    }
+    const p = canSearchDirectly([{ role: "user", content: "sky large 44" }]);
+    expect(p.type).toBe("cuir large"); expect(p.taille).toBe("44");
+  });
+});

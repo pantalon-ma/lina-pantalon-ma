@@ -32,6 +32,23 @@ const TYPOS = [
   [/قهوي|قهوية|ماروني|مارون/g, "marron"], [/بيج/g, "beige"], [/خضرة?|خضراء|الخضر/g, "vert"], [/بيضة?|بيضاء|بيض/g, "blanc"], [/بوردو/g, "bordeaux"],
   [/\b(tail|tay|tayl|taiye|ma9as|m9as|me9as|mqas|size)\b/gi, "taille"],
 ];
+// Matières : « cuir », « sky », « velours »… → on montre directement les modèles de cette matière
+export const MATIERES = [
+  ["cuir", /\b(simili[- ]?)?cuir\b|\bsky\b|\bskai\b|جلد|سكاي/i],
+  ["daim", /\bdaim\b|suede|شمواه/i],
+  ["velours", /velours|ڤولور|فلور/i],
+  ["jean", /\bjeans?\b|denim|جين/i],
+  ["lin", /\blin\b|كتان/i],
+  ["flanelle", /flanel+e?/i],
+  ["molleton", /molleton/i],
+  ["milano", /milano/i],
+  ["gabardine", /gabardine/i],
+  ["crêpe", /cr[eê]pe/i],
+];
+export function matiereOf(text) {
+  for (const [nom, re] of MATIERES) if (re.test(String(text || ""))) return nom;
+  return "";
+}
 export const VEUT_VOIR = /sans (la |ma )?taille|bla (taille|ma9as|l?mi9as)|بلا (مقاس|المقاس|قياس)|bla taille|tou[st]e?s? les mod[eè]les|affiche[rz]?|voir (les |des )?(mod[eè]les|pantalons|photos)|montre[zr]?[- ]moi|montrez|d['’]abord|avant (de|la) taille|نشوف الموديلات|وريني|بغيت نشوف|nchouf|wrini/i;
 export const fixTypos = (t) => TYPOS.reduce((acc, [re, w]) => acc.replace(re, w), String(t || ""));
 
@@ -116,6 +133,7 @@ export function fastReply(messages, langue) {
     if (st0.autreCoupe) return q0.coupe;
   }
   if (VEUT_VOIR.test(last)) return null; // la cliente veut voir les modèles d'abord : recherche directe sans taille
+  if (matiereOf(last) && last.length <= 40 && !/[?؟]/.test(last)) return null; // matière demandée : on montre les modèles
   // Demande en texte libre d'un pantalon (« pantalon gris classique », « bghit serwal… ») : question suivante sans IA
   const estBouton = SIMPLE.test(last) || (familyOf(last) && last.split(/\s+/).length <= 3) || /^(3[4-9]|[45]\d|60)$/.test(last.trim());
   if (last && !estBouton && last.length <= 120) {
@@ -216,6 +234,15 @@ export function canSearchDirectly(messages) {
     const pv = extractParams(messages);
     delete pv.taille;
     return { ...pv, parcourir: true };
+  }
+  // Matière demandée (cuir, sky, daim, velours…) : tous les modèles de cette matière, y compris les fins de série (DC)
+  const mat = matiereOf(last);
+  if (mat && last.length <= 40 && !/[?؟]/.test(last)) {
+    const pm = extractParams(messages);
+    const out = { type: [mat, pm.type || ""].join(" ").trim() };
+    if (pm.couleur && familyOf(last)) out.couleur = pm.couleur;
+    if (pm.taille) out.taille = pm.taille; else out.parcourir = true;
+    return out;
   }
   const mes = extractMeasures(messages);
   const lastHasMeasure = /\d{2,3}/.test(last) && (mes.tour_hanches || mes.tour_taille) && last.length <= 60 && !/[?؟]/.test(last);

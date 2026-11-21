@@ -273,6 +273,7 @@ const TYPE_SYNONYMS = {
   etroit: ["fente", "cigarette"], etroite: ["fente", "cigarette"], "ضيق": ["fente", "cigarette"], fente: ["fente", "cigarette"], fentes: ["fente", "cigarette"], cigarette: ["fente", "cigarette"], slim: ["fente", "cigarette"],
   droit: ["droit"], straight: ["droit"],
   jupe: ["jupe"],
+  cuir: ["cuir", "sky"], sky: ["sky", "cuir"], skai: ["sky", "cuir"], daim: ["daim"], suede: ["daim"],
   casual: ["casual"], decontracte: ["casual"],
   classique: ["john smith", "classique"], habille: ["classique"], chic: ["classique"],
 };
