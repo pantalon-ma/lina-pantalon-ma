@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import prisma from "../db.server";
 import { faqReport, unansweredReport, anonymise } from "../services/faq.server";
-import { diagnoseDemand } from "../services/catalog.server";
+import { diagnoseDemand, unknownColors } from "../services/catalog.server";
 
 // Rapport hebdomadaire (questions posées à Lina, questions sans réponse). Protégé par une clé privée.
 const KEY_HASH = "c9f420dcd3e9c97bf7f1132bbea96a1f368309c37b9a69afb5fb11f7577af59d";
@@ -56,6 +56,8 @@ export async function loader({ request }) {
     clics_detail: clicks.map((c) => ({ date: c.createdAt, modele: c.title, variante: (String(c.url).match(/variant=(\d+)/) || [])[1] || "" })),
     questions_par_theme: faq.themes, autres_questions: faq.autres,
     questions_sans_reponse: sansReponse,
+    // nouvelles couleurs à rattacher (sinon Lina ne les propose pas quand on demande « beige », « marron »…)
+    couleurs_inconnues_de_lina: await unknownColors(origin).catch(() => []),
     modeles_demandes_absents_du_catalogue: top(pasDuTout),
     tailles_demandees_jamais_faites: top(taillesJamais),
     demandes_en_rupture_de_stock: top(epuises),

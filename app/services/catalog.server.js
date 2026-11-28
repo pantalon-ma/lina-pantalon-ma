@@ -193,9 +193,9 @@ function sizeMatches(variantSize, wanted) {
 const COLOR_FAMILIES = [
   ["bordeaux", ["bordeaux", "grenat", "lie de vin", "prune", "cerise", "bourgogne", "rouge fonce", "burgundy", "بوردو", "بوردو"]],
   ["noir", ["noir", "black", "k7el", "k7al", "kahla", "khal", "كحل", "كحلة", "اسود", "أسود"]],
-  ["blanc", ["blanc", "ecru", "blanc casse", "white", "byed", "بيض", "بيضاء", "ابيض", "أبيض"]],
-  ["beige", ["beige", "camel", "nude", "sable", "creme", "taupe", "بيج"]],
-  ["marron", ["marron", "chocolat", "brun", "tabac", "brique", "camel", "قهوي", "قهوة", "شوكولا"]],
+  ["blanc", ["blanc", "ecru", "ivoire", "blanc casse", "white", "byed", "بيض", "بيضاء", "ابيض", "أبيض"]],
+  ["beige", ["beige", "camel", "nude", "sable", "creme", "taupe", "cappuccino", "capuccino", "cafe au lait", "latte", "champagne", "بيج", "كابوتشينو"]],
+  ["marron", ["marron", "chocolat", "brun", "tabac", "brique", "camel", "moka", "caramel", "noisette", "cognac", "قهوي", "قهوة", "شوكولا"]],
   ["bleu marine", ["bleu marine", "marine", "bleu nuit", "bleu fonce", "indigo", "navy", "مارين", "كحلي"]],
   ["bleu", ["bleu", "jean", "denim", "ciel", "turquoise", "canard", "petrole", "zre9", "زرق", "ازرق", "أزرق"]],
   ["vert", ["vert", "kaki", "khaki", "olive", "sauge", "khder", "خضر", "اخضر", "أخضر"]],
@@ -225,6 +225,8 @@ export function colorMatches(variantColor, wanted) {
   if (!fw) return false;
   const fc = familyOf(variantColor);
   // « bleu » englobe « bleu marine » ; « bordeaux » englobe « grenat »…
+  // Couleurs entre beige et marron (cappuccino, café au lait…) : proposées pour les deux
+  if ((fw === "beige" || fw === "marron") && /cappuc+ino|capuc+ino|cafe au lait|latte|caramel|noisette|moka|camel/.test(c)) return true;
   return fc === fw || (fw === "bleu" && fc === "bleu marine");
 }
 
@@ -462,4 +464,12 @@ export async function diagnoseDemand(shopOrigin, { type = "", couleur = "", tail
   const vt = vs.filter((v) => !taille || sizeMatches(sizeOf(v), taille));
   if (!vt.length) return "taille";
   return vt.some((v) => v.availableForSale) ? "dispo" : "rupture";
+}
+
+/** Pour le rapport : couleurs du catalogue que Lina ne sait pas rattacher à une couleur de base */
+export async function unknownColors(shopOrigin) {
+  const all = await loadCatalog(shopOrigin);
+  const set = new Set();
+  for (const p of all) for (const v of p.variants.nodes) { const c = colorOf(v); if (c && !familyOf(c)) set.add(c); }
+  return [...set];
 }

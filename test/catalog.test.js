@@ -61,3 +61,9 @@ describe("diagnostic des demandes", () => {
     expect(await diagnoseDemand("https://x.ma", { type: "large", couleur: "noir", taille: "70" })).toBe("taille");
   });
 });
+describe("cappuccino", () => {
+  it("proposé pour beige et marron", async () => {
+    const { colorMatches: m } = await import("../app/services/catalog.server.js");
+    expect(m("Cappuccino", "beige")).toBe(true); expect(m("Cappuccino", "marron")).toBe(true); expect(m("Cappuccino", "noir")).toBe(false);
+  });
+});
