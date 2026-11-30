@@ -21,6 +21,7 @@ pnpm-lock.yaml
 shopify.*.toml
 !shopify.app.toml
 !shopify.web.toml
+!extensions/*/shopify.extension.toml
 
 /extensions/*/dist
 
