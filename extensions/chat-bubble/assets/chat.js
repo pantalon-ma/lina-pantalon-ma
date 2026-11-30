@@ -960,6 +960,7 @@
         });
 
         const trackClick = function() {
+          ShopAIChat.markLina();
           try {
             navigator.sendBeacon(ShopAIChat.API.CHAT_URL + '?event=click',
               new Blob([JSON.stringify({ title: product.title, url: product.url })], { type: 'text/plain' }));
@@ -987,9 +988,29 @@
     },
 
     /**
+     * Marque le panier « venu de Lina » (attribut de panier → attribut de la commande).
+     * Le lien utm_source=lina ne suffit pas : la visite garde la source d'arrivée (facebook, tiktok…).
+     */
+    markLina: function() {
+      try {
+        fetch('/cart/update.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ attributes: { 'Lina': 'oui', 'Lina clic': new Date().toISOString() } }),
+          keepalive: true
+        }).catch(function() {});
+      } catch (e) {}
+    },
+
+    /**
      * Initialize the chat application
      */
     init: function() {
+      // Page ouverte depuis une carte Lina (lien ?utm_source=lina) → marquer le panier
+      try {
+        if (new URLSearchParams(window.location.search).get('utm_source') === 'lina') this.markLina();
+      } catch (e) {}
+
       // Initialize UI
       const container = document.querySelector('.shop-ai-chat-container');
       if (!container) return;
