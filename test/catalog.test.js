@@ -67,3 +67,15 @@ describe("cappuccino", () => {
     expect(m("Cappuccino", "beige")).toBe(true); expect(m("Cappuccino", "marron")).toBe(true); expect(m("Cappuccino", "noir")).toBe(false);
   });
 });
+describe("modèles CE en premier", () => {
+  it("classique flanelle à fentes : le CE avant l'ancienne version et la DC", async () => {
+    const v3 = (id) => ({ id: `gid://shopify/ProductVariant/${id}`, availableForSale: true, price: { amount: "287" }, selectedOptions: [{ name: "Couleur", value: "Noir" }, { name: "Taille", value: "42" }], image: { url: "x" } });
+    prods.push({ id: "f1", title: "Pantalon Femme - Classique à Fentes - Flanelle (DC)", handle: "fentes-dc", productType: "classique", tags: [], availableForSale: true, variants: { nodes: [v3(30)] } });
+    prods.push({ id: "f2", title: "Pantalon Femme - Classique à Fentes Chaud - Flanelle Drapée", handle: "fentes-old", productType: "classique", tags: [], availableForSale: true, variants: { nodes: [v3(31)] } });
+    prods.push({ id: "f3", title: "Pantalon Femme - Classique à Fentes CE Chaud - Flanelle Drapée", handle: "fentes-ce", productType: "classique", tags: [], availableForSale: true, variants: { nodes: [v3(32)] } });
+    const r = await searchCatalog("https://ce.ma", { couleur: "noir", type: "classique flanelle à fentes", taille: "42" });
+    const t = r.products.map((p) => p.title);
+    expect(t[0]).toMatch(/\bCE\b/);
+    expect(t.indexOf("Pantalon Femme - Classique à Fentes - Flanelle (DC)")).toBe(t.length - 1);
+  });
+});

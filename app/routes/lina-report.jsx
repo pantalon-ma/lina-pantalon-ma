@@ -22,8 +22,9 @@ export async function loader({ request }) {
   const userMsgs = msgs.filter((m) => m.role === "user").map((m) => ({ content: anonymise(m.content) }));
   const faq = faqReport(userMsgs, 12);
   const sansReponse = unansweredReport(msgs, 40);
-  const ruptures = {};
-  for (const d of demands.filter((d) => !d.exact)) { const k = [d.type, d.couleur, d.taille && "T" + d.taille].filter(Boolean).join(" · "); ruptures[k] = (ruptures[k] || 0) + 1; }
+  // Recherches où la cliente n'avait pas encore donné sa taille : ce ne sont PAS des ruptures
+  const sansTaille = {};
+  for (const d of demands.filter((d) => !d.exact && !d.taille)) { const k = [d.type, d.couleur].filter(Boolean).join(" · ") || "(sans précision)"; sansTaille[k] = (sansTaille[k] || 0) + 1; }
   // Demandes non trouvées : modèle absent du catalogue, taille jamais faite, ou simple rupture de stock
   const origin = process.env.LINA_SHOP_ORIGIN || "https://pantalon.ma";
   const pasDuTout = {}, taillesJamais = {}, epuises = {};
@@ -62,6 +63,7 @@ export async function loader({ request }) {
     tailles_demandees_jamais_faites: top(taillesJamais),
     demandes_en_rupture_de_stock: top(epuises),
     articles_demandes_non_vendus: Object.entries(horsCatalogue).map(([nom, ex]) => ({ article: nom, demandes: ex.length, exemples: ex.filter(Boolean) })).sort((a, b) => b.demandes - a.demandes),
-    ruptures_demandees: Object.entries(ruptures).sort((a, b) => b[1] - a[1]).slice(0, 10),
+    // pour info seulement : demandes faites avant que la cliente donne sa taille (pas des ruptures)
+    recherches_sans_taille: top(sansTaille, 10),
   }, { headers: { "X-Robots-Tag": "noindex, nofollow" } });
 }

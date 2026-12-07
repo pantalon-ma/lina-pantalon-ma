@@ -266,6 +266,14 @@ function seasonScore(product, season = currentSeason()) {
   return mat;
 }
 
+// À demande égale : les modèles « CE » (nouvelle collection, toutes tailles et couleurs en stock)
+// passent avant les anciennes versions du même modèle, et les fins de série (DC) en dernier.
+export function prioriteModele(product) {
+  const t = String(product?.title || "");
+  if (/\(DC\)/i.test(t)) return -1;
+  return /\bCE\b/.test(t) ? 1 : 0;
+}
+
 // Grandes familles de coupes : Large (palazzo, pantalon jupe), Droit, À fentes (cigarette)…
 const TYPE_SYNONYMS = {
   large: ["large", "palazzo", "pantalon jupe", "wide"],
@@ -366,7 +374,7 @@ export async function searchCatalog(shopOrigin, args = {}) {
     list
       .map((p) => ({ p, s: scoreType(p), z: seasonScore(p, saisonVoulue) }))
       .filter((x) => x.s > 0)
-      .sort((a, b) => b.s - a.s || b.z - a.z)
+      .sort((a, b) => b.s - a.s || b.z - a.z || prioriteModele(b.p) - prioriteModele(a.p))
       .map((x) => x.p);
 
   const saison = saisonVoulue === "hiver" ? "automne/hiver (modèles chauds proposés en premier)" : saisonVoulue === "demi" ? "demi-saison (modèles mi-saison proposés en premier)" : "printemps/été (modèles légers proposés en premier)";
