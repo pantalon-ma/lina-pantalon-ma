@@ -39,8 +39,15 @@ export function closingText(result, { langue, promoDeja } = {}) {
     const t = d.taille ? ` ${d.taille}` : "";
     const coul = d.couleur ? (ar ? ` بـ${d.couleur}` : ` en ${d.couleur.toLowerCase()}`) : "";
     const n = result.products?.length || 0;
-    const head = ar ? `سمحي ليا، ما بقاش${coul} فالمقاس${t} ديالك 😔` : `Désolée, plus de stock${coul} dans votre taille${t} 😔`;
-    const prop = n ? (ar ? ` هادو موديلات قريبة متوفرة فالمقاس${t}.` : ` Voici des modèles proches disponibles en${t}.`) : "";
+    const mc = result.meme_couleur_autre_coupe || 0;
+    const head = mc
+      ? (ar ? `هاد القصة ما بقاتش${coul} فالمقاس${t} ديالك 😔` : `Cette coupe n'est plus disponible${coul} dans votre taille${t} 😔`)
+      : (ar ? `سمحي ليا، ما بقاش${coul} فالمقاس${t} ديالك 😔` : `Désolée, plus de stock${coul} dans votre taille${t} 😔`);
+    const prop = !n ? "" : mc
+      ? (mc < n
+        ? (ar ? ` هادو موديلات${coul} بقصة أخرى، ومن بعد نفس القصة بألوان أخرى، متوفرين فالمقاس${t}.` : ` Voici${coul ? " le" + coul.replace(/^ en/, "") : ""} dans une autre coupe, puis votre coupe dans d'autres couleurs, disponibles en${t}.`)
+        : (ar ? ` هادو موديلات${coul} بقصة أخرى متوفرين فالمقاس${t}.` : ` Voici${coul ? " le" + coul.replace(/^ en/, "") : ""} dans une autre coupe, disponible en${t}.`))
+      : (ar ? ` هادو موديلات قريبة متوفرة فالمقاس${t}.` : ` Voici des modèles proches disponibles en${t}.`);
     const ask = cols.length
       ? (ar ? ` ولا ختاري لون آخر : ${cols.join("، ")}.` : ` Ou choisissez une autre couleur : ${cols.join(", ")}.`)
       : (n ? "" : (ar ? " بغيتي نشوفو قصة أخرى؟" : " Voulez-vous voir une autre coupe ?"));

@@ -366,10 +366,9 @@ export async function searchCatalog(shopOrigin, args = {}) {
     list.map((p) => ({ p, z: seasonScore(p, saisonVoulue) })).sort((a, b) => b.z - a.z).map((x) => x.p);
   // Sport / casual : large et droit sont des coupes proches → l'autre coupe vient juste après
   const tNorm = norm(type);
-  const procheType = (style === "sport" || style === "casual") ? (/\blarge\b/.test(tNorm) ? "droit" : /\bdroit/.test(tNorm) ? "large" : "")
-    // Classique droit : les coupes à fentes (cigarette) sont aussi proposées, juste après les droits
-    : (style === "classique" || !style) && /\bdroit/.test(tNorm) ? "fente" : "";
-  const scoreType = (p) => keywordScore(p, type) || (procheType ? 0.5 * keywordScore(p, procheType) : 0);
+  // Coupes proches (pour tous les styles) : large ↔ droit, droit ↔ étroit (à fentes) — proposées juste après la coupe demandée
+  const prochesTypes = /\blarge\b/.test(tNorm) ? ["droit"] : /\bdroit/.test(tNorm) ? ["large", "fente"] : /fente/.test(tNorm) ? ["droit"] : [];
+  const scoreType = (p) => keywordScore(p, type) || (prochesTypes.length ? 0.5 * Math.max(...prochesTypes.map((t) => keywordScore(p, t))) : 0);
   const rank = (list) =>
     list
       .map((p) => ({ p, s: scoreType(p), z: seasonScore(p, saisonVoulue) }))
@@ -406,22 +405,29 @@ export async function searchCatalog(shopOrigin, args = {}) {
       .map((v) => FAM_LABEL[familyOf(colorOf(v))] || "")))].filter((c) => c && FAM_LABEL[wanted] !== c).slice(0, 8);
     const memeCouleur = couleur ? bySeason(all.filter((p) => fits(p, true, true))) : [];
     const autresModeles = memeCouleur.length;
-    // Modèles proches disponibles dans SA taille : même coupe (autres couleurs), sinon même couleur (autre coupe)
-    let proches = memeModele, pourquoi = "meme_coupe";
-    if (!proches.length) { proches = memeCouleur; pourquoi = "meme_couleur"; }
+    // Modèles proches disponibles dans SA taille : d'abord la MÊME COULEUR dans une autre coupe,
+    // puis la même coupe dans d'autres couleurs (ex. pas de droit bordeaux en 48 → gabardine large bordeaux, puis droits d'autres couleurs)
+    const memeCouleurAutreCoupe = memeCouleur.filter((p) => !memeModele.includes(p));
+    const dejaVu = new Set(memeCouleurAutreCoupe.map((p) => p.id));
+    let proches = [...memeCouleurAutreCoupe, ...memeModele.filter((p) => !dejaVu.has(p.id))];
+    let pourquoi = memeCouleurAutreCoupe.length ? (memeModele.length ? "meme_couleur_puis_meme_coupe" : "meme_couleur") : "meme_coupe";
     if (!proches.length) { proches = bySeason(all.filter((p) => fits(p, false, true))); pourquoi = "taille"; }
-    const alternatives = proches.slice(0, max).map((p) => ({
-      ...shape(p, shopOrigin, pourquoi === "meme_couleur" ? couleur : "", sizeFor(p)),
+    const nbMemeCouleur = Math.min(memeCouleurAutreCoupe.length, max);
+    const alternatives = proches.slice(0, max).map((p, i) => ({
+      ...shape(p, shopOrigin, i < nbMemeCouleur ? couleur : "", sizeFor(p)),
       ...(parMesures ? { taille_conseillee: sizeFor(p) } : {}),
     }));
     return { demande: { couleur, type, taille }, rupture: true, similaires: alternatives.length > 0, proches: pourquoi, saison,
-      note: "Rupture pour cette couleur dans sa taille. Les modèles affichés sont des modèles PROCHES disponibles dans sa taille ; propose aussi les autres couleurs.",
+      meme_couleur_autre_coupe: nbMemeCouleur,
+      note: nbMemeCouleur
+        ? `Cette coupe n'existe pas dans cette couleur dans sa taille, MAIS la couleur demandée existe dans une autre coupe : les ${nbMemeCouleur} premiers modèles affichés sont dans SA couleur (autre coupe), les suivants sont dans sa coupe (autres couleurs). Ne dis JAMAIS qu'il n'y a plus cette couleur.`
+        : "Rupture pour cette couleur dans sa taille. Les modèles affichés sont des modèles PROCHES disponibles dans sa taille ; propose aussi les autres couleurs.",
       autres_couleurs_meme_modele: autresCouleurs, autres_modeles_meme_couleur: autresModeles, products: alternatives };
   }
   const similaires = false;
   // Coupe proche (ex. à fentes pour un classique droit) : on garde 2 modèles de la coupe demandée en tête,
   // puis on alterne pour que la coupe proche apparaisse aussi dans les cartes
-  if (procheType && !parcourir) {
+  if (prochesTypes.length && !parcourir) {
     const exacts = found.filter((p) => keywordScore(p, type) > 0), proches = found.filter((p) => !(keywordScore(p, type) > 0));
     if (exacts.length && proches.length) {
       const mix = exacts.splice(0, 2);
