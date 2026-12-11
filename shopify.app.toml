@@ -17,3 +17,7 @@ api_version = "2027-01"
 
 [build]
 automatically_update_urls_on_dev = false
+
+[network_access]
+allowed_navigation_hosts = ["wa.me"]
+allowed_sources = ["https://lina-pantalon-ma.onrender.com"]
