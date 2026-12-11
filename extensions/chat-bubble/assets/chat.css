@@ -684,3 +684,17 @@
 .lina-cut-ico{flex:0 0 auto}
 
 .lina-type-ico{font-size:16px;line-height:1}
+
+/* --- Boutons de choix : aspect « bouton à toucher » (fond, relief, petite pulsation) --- */
+.lina-quick-btn:not(.lina-quick-color){background:#fbeef1 !important}
+.lina-quick-btn{box-shadow:0 2px 0 rgba(107,40,56,.35),0 3px 8px rgba(107,40,56,.12) !important;transition:transform .08s ease,box-shadow .08s ease}
+.lina-quick-btn:active{transform:translateY(2px);box-shadow:0 0 0 rgba(107,40,56,.35) !important}
+.lina-quick:last-child .lina-quick-btn{animation:lina-tap 1.6s ease-in-out .6s 2}
+.lina-quick:last-child .lina-quick-btn:nth-child(2){animation-delay:.8s}
+.lina-quick:last-child .lina-quick-btn:nth-child(3){animation-delay:1s}
+.lina-quick:last-child .lina-quick-btn:nth-child(4){animation-delay:1.2s}
+@keyframes lina-tap{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.lina-quick-btn{animation:none !important}}
+
+/* --- Indication sous les derniers boutons de choix --- */
+.lina-quick-first::after{content:"👆 Vous pouvez cliquer sur les boutons\A تقدري تكليكي على الأزرار";white-space:pre-line;flex-basis:100%;font-size:12.5px;line-height:1.5;color:#8a5a66;margin:2px 4px 0;font-style:italic}
