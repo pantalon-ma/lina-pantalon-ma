@@ -1,5 +1,6 @@
 import prisma from "../db.server";
 import sizeGuides from "../data/size-guides.json";
+import longueurs from "../data/longueurs.json";
 import { shopDomainFor } from "./shop-origin.server";
 /**
  * Catalogue pantalon.ma — outil « rechercher_modeles »
@@ -72,6 +73,7 @@ export const catalogTool = {
       parcourir: { type: "boolean", description: "true si la cliente veut d'abord VOIR les modèles avant de donner sa taille : montre les modèles en stock (toutes tailles)." },
       tour_hanches: { type: "number", description: "Tour de hanches COMPLET de la cliente en cm (mesuré sur le corps), si elle l'a donné. L'outil calcule la taille de chaque modèle." },
       tour_taille: { type: "number", description: "Tour de taille COMPLET de la cliente en cm, si elle l'a donné." },
+      plus_long: { type: "boolean", description: "true si la cliente veut un pantalon plus long (grande, « plus de longueur », « تزيدو فالطول ») : les modèles les plus longs dans SA taille sortent en premier, avec leur longueur en cm." },
       max: { type: "number", description: "Nombre maximum de modèles à renvoyer (défaut 4)." },
     },
   },
@@ -95,6 +97,23 @@ const GUIDE_BY_TITLE = new Map();
 for (const g of sizeGuides) for (const m of g.modeles) GUIDE_BY_TITLE.set(cleanTitle(m), g);
 // Guide par défaut (modèles sans tableau) : demi-hanches du vêtement
 const DEFAULT_GUIDE = { jupe: false, elastique: true, tailles: [38, 40, 42, 44, 46, 48, 50, 52, 54, 56].map((t, i) => ({ taille: String(t), a_min: 32 + 2 * i, a_max: 44 + 2 * i, b: 50 + 2 * i })) };
+
+// Longueur (cm) d'un modèle dans une taille, d'après le tableau des mesures de sa fiche produit
+const sansDC = (t) => cleanTitle(t).replace(/\s*\(dc\)\s*$/, "");
+const LONGUEUR_BY_TITLE = new Map();
+for (const [t, v] of Object.entries(longueurs)) { LONGUEUR_BY_TITLE.set(cleanTitle(t), v); if (!LONGUEUR_BY_TITLE.has(sansDC(t))) LONGUEUR_BY_TITLE.set(sansDC(t), v); }
+const NUM_TO_LETTER = { 38: "S", 40: "M", 42: "L", 44: "XL", 46: "2XL", 48: "3XL", 50: "4XL", 52: "5XL" };
+export function lengthFor(title, size) {
+  const tab = LONGUEUR_BY_TITLE.get(cleanTitle(title)) || LONGUEUR_BY_TITLE.get(sansDC(title)); // même tableau avec ou sans « (DC) »
+  if (!tab || !size) return null;
+  const parts = String(size).toUpperCase().split(/[\s/-]+/).filter(Boolean); // "42-L" -> ["42","L"]
+  for (const x of parts) if (tab[x] != null) return tab[x];
+  for (const x of parts) {
+    const alt = /^\d+$/.test(x) ? NUM_TO_LETTER[x] : LETTER_SIZES[x];
+    if (alt && tab[alt] != null) return tab[alt];
+  }
+  return null;
+}
 
 export function guideFor(title) {
   return GUIDE_BY_TITLE.get(cleanTitle(title)) || null;
@@ -310,6 +329,7 @@ function shape(product, shopOrigin, couleur, taille) {
     couleur_proposee: exact ? colorOf(exact) : "",
     colors,
     taille_proposee: exact && taille ? sizeOf(exact) : "",
+    ...(taille && lengthFor(product.title, exact ? sizeOf(exact) : taille) ? { longueur_cm: lengthFor(product.title, exact ? sizeOf(exact) : taille) } : {}),
     sizes: taille ? [] : sizes,
     in_stock: true,
   };
@@ -425,9 +445,13 @@ export async function searchCatalog(shopOrigin, args = {}) {
       autres_couleurs_meme_modele: autresCouleurs, autres_modeles_meme_couleur: autresModeles, products: alternatives };
   }
   const similaires = false;
+  // Plus de longueur : les modèles les plus longs dans SA taille d'abord (ordre de la demande gardé à longueur égale)
+  const plusLong = !!args.plus_long && !parcourir;
+  const longueurDe = (p) => lengthFor(p.title, sizeFor(p)) || 0;
+  if (plusLong) found = found.map((p, i) => ({ p, i, l: longueurDe(p) })).sort((a, b) => b.l - a.l || a.i - b.i).map((x) => x.p);
   // Coupe proche (ex. à fentes pour un classique droit) : on garde 2 modèles de la coupe demandée en tête,
   // puis on alterne pour que la coupe proche apparaisse aussi dans les cartes
-  if (prochesTypes.length && !parcourir) {
+  if (prochesTypes.length && !parcourir && !plusLong) {
     const exacts = found.filter((p) => keywordScore(p, type) > 0), proches = found.filter((p) => !(keywordScore(p, type) > 0));
     if (exacts.length && proches.length) {
       const mix = exacts.splice(0, 2);
@@ -437,7 +461,7 @@ export async function searchCatalog(shopOrigin, args = {}) {
   }
 
   // Sans type précisé (classique/casual/sport) : on mélange les styles pour montrer de la variété
-  if (!style && found.length > max) {
+  if (!style && found.length > max && !plusLong) {
     const groups = new Map();
     for (const p of found) { const k = styleOf(p); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
     const mixed = [];
@@ -456,7 +480,9 @@ export async function searchCatalog(shopOrigin, args = {}) {
     saison,
     similaires,
     rupture: false,
-    note: "Modèles en stock dans sa taille correspondant à la demande.",
+    note: plusLong
+      ? "Modèles en stock dans sa taille, du PLUS LONG au moins long (champ longueur_cm = longueur du pantalon dans sa taille). Aucune longueur sur mesure."
+      : "Modèles en stock dans sa taille correspondant à la demande.",
     products,
   };
 }

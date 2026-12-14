@@ -81,3 +81,12 @@ describe("modèles CE en premier", () => {
     expect(t.indexOf("Pantalon Femme - Classique à Fentes - Flanelle (DC)")).toBe(t.length - 1);
   });
 });
+describe("longueurs",()=>{
+ it("longueur par modèle et taille (chiffre ou lettre)",async()=>{const {lengthFor:l}=await import("../app/services/catalog.server.js");
+  expect(l("Pantalon Femme - Large Chaud - Simili Cuir Etirable","44")).toBe(103);
+  expect(l("Pantalon Femme - Classique Large - Gabardine Tailleur","42-L")).toBe(104);
+  expect(l("Pantalon Femme - Large Taille Haute - John Smith","48")).toBe(112);
+  expect(l("Pantalon Femme - Droit Taille Haute - Jean Étirable","42")).toBe(101);
+  expect(l("Pantalon Femme - Casual Large - Crêpe Prada","XL")).toBe(108);
+  expect(l("Pantalon Femme - Modèle inconnu","44")).toBe(null);});
+});
