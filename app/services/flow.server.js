@@ -108,6 +108,7 @@ const Q = {
     saison: "Pour quelle saison : hiver, demi-saison ou été ?",
     taille: "Votre taille ?",
     mesures: "Votre tour de hanches et votre tour de taille en cm ?",
+    choixTaille: "Pas de souci 😊 Je calcule votre taille avec vos mesures, ou vous préférez voir les modèles d'abord ?",
   },
   ar: {
     style: "أشمن نوع: كلاسيك ولا كاجوال / سبور؟",
@@ -116,6 +117,7 @@ const Q = {
     saison: "لأي موسم: الشتا، نص الموسم ولا الصيف؟",
     taille: "شنو المقاس ديالك؟",
     mesures: "شحال الدورة ديال الوراك و الدورة ديال الحزام بالسنتيم؟",
+    choixTaille: "ماشي مشكل 😊 نحسب ليك المقاس من القياسات ديالك، ولا بغيتي تشوفي الموديلات أولا؟",
   },
 };
 export function fastReply(messages, langue) {
@@ -125,7 +127,9 @@ export function fastReply(messages, langue) {
     return langue === "darija"
       ? "الفريق ديالنا كيجاوبك على واتساب 😊\n[كتبي لينا على واتساب](https://wa.me/212703200695)"
       : "Notre équipe vous répond sur WhatsApp 😊\n[Écrire sur WhatsApp](https://wa.me/212703200695)";
-  if (/^(je ne connais pas ma taille|ما عارفاش المقاس)$/i.test(last)) return (langue === "darija" ? Q.ar : Q.fr).mesures;
+  // Taille inconnue : on propose d'abord le choix (calculer la taille ou voir les modèles)
+  if (/^(je ne connais pas ma taille|ما عارفاش المقاس)$/i.test(last)) return (langue === "darija" ? Q.ar : Q.fr).choixTaille;
+  if (/^(calculer ma taille|نحسب المقاس)$/i.test(last)) return (langue === "darija" ? Q.ar : Q.fr).mesures;
   {
     const st0 = flowState(messages);
     const q0 = langue === "darija" ? Q.ar : Q.fr;

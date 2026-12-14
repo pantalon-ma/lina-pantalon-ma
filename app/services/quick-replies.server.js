@@ -8,6 +8,7 @@ const FR = {
   couleur: ["Noir", "Beige", "Bleu", "Gris", "Marron", "Bordeaux", "Vert", "Autre couleur"],
   taille: ["38", "40", "42", "44", "46", "48", "50", "52", "54", "56", "Je ne connais pas ma taille", "Voir les modèles d'abord"],
   saison: ["Hiver", "Demi-saison", "Été", "Peu importe"],
+  choixTaille: ["Calculer ma taille", "Voir les modèles"],
   couleur2: ["Noir", "Bleu", "Marron", "Gris", "Beige", "Vert", "Bordeaux", "Blanc", "Camel", "Rose", "Rouge", "Violet", "Léopard"],
   apres: ["Autres couleurs", "Autre coupe", "Parler à une conseillère"],
 };
@@ -17,6 +18,7 @@ const AR = {
   couleur: ["كحل", "بيج", "زرق", "رمادي", "قهوي", "بوردو", "خضر", "لون آخر"],
   taille: ["38", "40", "42", "44", "46", "48", "50", "52", "54", "56", "ما عارفاش المقاس", "نشوف الموديلات أولا"],
   saison: ["الشتا", "نص الموسم", "الصيف", "كيفما كان"],
+  choixTaille: ["نحسب المقاس", "نشوف الموديلات"],
   couleur2: ["كحل", "زرق", "قهوي", "رمادي", "بيج", "خضر", "بوردو", "بيض", "كاميل", "وردي", "حمر", "موف", "نمر"],
   apres: ["ألوان أخرى", "قصة أخرى", "نهضر مع مستشارة"],
 };
@@ -30,6 +32,7 @@ export function quickRepliesFor(text, { langue, produitsAffiches, dernierMessage
   if (produitsAffiches && /vérifier la disponibilit|باش نأكد ليك/.test(t)) return L.taille.slice(0, -1); // mode « voir d'abord » : on demande la taille
   if (produitsAffiches) return L.apres;
   if (!question) return [];
+  if (/je calcule votre taille|نحسب ليك المقاس/.test(t)) return L.choixTaille; // taille inconnue : calculer ou voir les modèles
   if (/tour de hanche|tour de taille en cm|الوراك|الدورة/.test(t)) return []; // mesures : saisie libre
   if (/saison|الموسم|الشتا|الصيف/.test(t) && /(hiver|été|ete|شتا|صيف)/.test(t)) return L.saison;
   if (/couleur|لون/.test(t) && /autre|أخرى|اخرى|آخر/.test(String(dernierMessage || "").toLowerCase())) return L.couleur2;

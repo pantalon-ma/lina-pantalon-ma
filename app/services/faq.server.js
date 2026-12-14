@@ -51,7 +51,7 @@ export function faqReport(messages, n = 10) {
 
 // ---- Questions auxquelles Lina n'a pas su répondre ----
 const NO_ANSWER = /je ne sais pas|je n['’]ai pas (cette |d['’]|l['’]|les )?info|pas d['’]information|je ne peux pas (vous )?(répondre|confirmer|vérifier)|je ne dispose pas|n['’]est pas précisé|contact\w* (notre|l['’])\s?équipe|notre équipe vous répond|écrire sur whatsapp|ما عنديش|ما عرفتش|معنديش|تواصلي مع|الفريق ديالنا كيجاوبك/i;
-const BUTTON_LIKE = /^(classique|casual( \/ sport)?|sport|large|droite?|[ée]troite?|hiver|[ée]t[ée]|demi-saison|peu importe|autres? couleurs?|autre coupe|autre couleur|parler à une conseill[eè]re|je ne connais pas ma taille|\d{2,3}|[a-zé ]{2,14})$/i;
+const BUTTON_LIKE = /^(classique|casual( \/ sport)?|sport|large|droite?|[ée]troite?|hiver|[ée]t[ée]|demi-saison|peu importe|autres? couleurs?|autre coupe|autre couleur|parler à une conseill[eè]re|je ne connais pas ma taille|calculer ma taille|voir les mod[eè]les|\d{2,3}|[a-zé ]{2,14})$/i;
 const textOfMsg = (c) => { try { const j = JSON.parse(c); if (Array.isArray(j)) return j.filter((b) => b.type === "text").map((b) => b.text).join(" "); } catch {} return String(c || ""); };
 /** Masque téléphones et e-mails éventuels */
 export const anonymise = (t) => String(t).replace(/(\+?\d[\d\s.-]{7,}\d)/g, "[numéro]").replace(/\S+@\S+\.\S+/g, "[e-mail]");
