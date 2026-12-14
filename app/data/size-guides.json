@@ -698,50 +698,50 @@
   "elastique": true,
   "tailles": [
    {
-    "taille": "M",
-    "alias": null,
+    "taille": "42",
+    "alias": "M",
     "a_min": 38,
     "a_max": 48,
     "b": 54
    },
    {
-    "taille": "L",
-    "alias": null,
+    "taille": "44",
+    "alias": "L",
     "a_min": 40,
     "a_max": 50,
     "b": 56
    },
    {
-    "taille": "XL",
-    "alias": null,
+    "taille": "46",
+    "alias": "XL",
     "a_min": 42,
     "a_max": 52,
     "b": 58
    },
    {
-    "taille": "2XL",
-    "alias": null,
+    "taille": "48",
+    "alias": "2XL",
     "a_min": 44,
     "a_max": 54,
     "b": 60
    },
    {
-    "taille": "3XL",
-    "alias": null,
+    "taille": "50",
+    "alias": "3XL",
     "a_min": 46,
     "a_max": 56,
     "b": 62
    },
    {
-    "taille": "4XL",
-    "alias": null,
+    "taille": "52",
+    "alias": "4XL",
     "a_min": 48,
     "a_max": 58,
     "b": 64
    },
    {
-    "taille": "5XL",
-    "alias": null,
+    "taille": "54",
+    "alias": "5XL",
     "a_min": 50,
     "a_max": 60,
     "b": 66
@@ -1583,21 +1583,21 @@
   "elastique": true,
   "tailles": [
    {
-    "taille": "40",
+    "taille": "38",
     "alias": "S",
     "a_min": 30,
     "a_max": 44,
     "b": 52
    },
    {
-    "taille": "42",
+    "taille": "40",
     "alias": "M",
     "a_min": 32,
     "a_max": 48,
     "b": 54
    },
    {
-    "taille": "44",
+    "taille": "42",
     "alias": "L",
     "a_min": 36,
     "a_max": 52,

@@ -16,3 +16,16 @@ describe("plus de longueur", () => {
     expect(r.products[0].title).toMatch(/John Smith/);
   });
 });
+describe("tableaux des fiches", () => {
+  it("droit chaud flanelle : M = 42 … 5XL = 54", async () => {
+    const { recommendSize: r, lengthFor: l } = await import("../app/services/catalog.server.js");
+    const t = "Pantalon Femme - Classique Droit Chaud - Flanelle Drapée";
+    expect(r(t, { tour_hanches: 108, tour_taille: 90 })).toBe("42");
+    expect(l(t, "42")).toBe(101);
+    expect(l(t, "54")).toBe(106);
+  });
+  it("velours : S = 38 sur la fiche", async () => {
+    const { recommendSize: r } = await import("../app/services/catalog.server.js");
+    expect(r("Pantalon Femme - Casual Large - Velours Côtelé Doux (DC)", { tour_hanches: 104, tour_taille: 80 })).toBe("38");
+  });
+});
