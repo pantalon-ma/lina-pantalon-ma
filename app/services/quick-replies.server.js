@@ -14,7 +14,7 @@ const FR = {
 };
 const AR = {
   type: ["كلاسيك", "كاجوال / سبور"],
-  coupe: ["واسع", "ديريكت", "ضيق"],
+  coupe: ["واسع", "دروا", "ضيق"],
   couleur: ["كحل", "بيج", "زرق", "رمادي", "قهوي", "بوردو", "خضر", "لون آخر"],
   taille: ["38", "40", "42", "44", "46", "48", "50", "52", "54", "56", "ما عارفاش المقاس", "نشوف الموديلات أولا"],
   saison: ["الشتا", "نص الموسم", "الصيف", "كيفما كان"],
@@ -37,7 +37,7 @@ export function quickRepliesFor(text, { langue, produitsAffiches, dernierMessage
   if (/saison|الموسم|الشتا|الصيف/.test(t) && /(hiver|été|ete|شتا|صيف)/.test(t)) return L.saison;
   if (/couleur|لون/.test(t) && /autre|أخرى|اخرى|آخر/.test(String(dernierMessage || "").toLowerCase())) return L.couleur2;
   if ((/casual|كاجوال/.test(t)) && (/sport|سبور/.test(t))) return L.type;
-  if ((/large|واسع/.test(t)) && (/droit|ديريكت|étroit|etroit|ضيق/.test(t))) return L.coupe;
+  if ((/large|واسع/.test(t)) && (/droit|ديريكت|دروا|étroit|etroit|ضيق/.test(t))) return L.coupe;
   if (/couleur|لون/.test(t)) return L.couleur;
   if (/taille|المقاس|مقاس/.test(t)) return L.taille;
   return [];

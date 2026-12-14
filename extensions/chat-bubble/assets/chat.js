@@ -244,7 +244,7 @@
         const l = label.toLowerCase();
         const svg = function(d) { return '<svg class="lina-cut-ico" viewBox="0 0 24 32" width="16" height="22" aria-hidden="true"><path d="' + d + '" fill="currentColor"/></svg>'; };
         if (/^large$|واسع/.test(l)) return svg('M7 1h10l.6 3H17l6 27h-8.5L12 12l-2.5 19H1L7 4H6.4z');
-        if (/^droite?$|ديريكت/.test(l)) return svg('M6 1h12l.6 3H18l.5 27h-6L12 12l-.5 19h-6L6 4h-.6z');
+        if (/^droite?$|ديريكت|دروا/.test(l)) return svg('M6 1h12l.6 3H18l.5 27h-6L12 12l-.5 19h-6L6 4h-.6z');
         if (/^[ée]troite?$|ضيق/.test(l)) return svg('M6 1h12l.6 3H18l-2.5 27h-3L12 12l-.5 19h-3L6 4h-.6z');
         return '';
       },

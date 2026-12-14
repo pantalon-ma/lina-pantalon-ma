@@ -27,7 +27,7 @@ const TYPOS = [
   [/\b(falda|faldas|saya|sayat|sayate|jup|jupes)\b|صاية|صايات|فالدا|جيب/gi, "jupe"],
   [/\b(pantalan|pantallon|pantalo|pentalon|pontalon|pantalons|serwal|sarwal|srawel|sirwal)\b/gi, "pantalon"],
   [/كلاسيكي?|كلاسيك/g, "classique"], [/كاجوال/g, "casual"], [/سبور/g, "sport"],
-  [/الواسعين|واسعة?|الواسع/g, "large"], [/ديريكت|مستقيم/g, "droit"], [/ضيقة?|الضيق/g, "étroit"],
+  [/الواسعين|واسعة?|الواسع/g, "large"], [/ديريكت|دروا|مستقيم/g, "droit"], [/ضيقة?|الضيق/g, "étroit"],
   [/كحلة?|الكحل|كحلين|كحال/g, "noir"], [/رمادي|رمادية|ڭري|گري/g, "gris"], [/زرقة?|زرقاء|الزرق/g, "bleu"],
   [/قهوي|قهوية|ماروني|مارون/g, "marron"], [/بيج/g, "beige"], [/خضرة?|خضراء|الخضر/g, "vert"], [/بيضة?|بيضاء|بيض/g, "blanc"], [/بوردو/g, "bordeaux"],
   [/\b(tail|tay|tayl|taiye|ma9as|m9as|me9as|mqas|size)\b/gi, "taille"],
@@ -64,7 +64,7 @@ export function flowState(messages) {
   const last = (users[users.length - 1] || "").toLowerCase();
   return {
     style: /classi|casual|sport|كلاسيك|كاجوال|سبور|milano|molleton/.test(all),
-    coupe: /large|droit|étroit|etroit|fente|palazzo|jupe|slim|cigarette|واسع|ديريكت|ضيق/.test(all),
+    coupe: /large|droit|étroit|etroit|fente|palazzo|jupe|slim|cigarette|واسع|ديريكت|دروا|ضيق/.test(all),
     couleur: users.some((u) => familyOf(u)) || /peu importe.*couleur|n'importe quelle couleur/.test(all),
     saisonDite: /hiver|été|\bete\b|demi|saison|peu importe|chaud|l[ée]ger|كيفما كان|شتا|صيف|موسم|دافي|خفيف/.test(all),
     saisonDemandee: assistants.some((a) => /saison|موسم/.test(a.toLowerCase())),
@@ -79,7 +79,7 @@ export function flowHint(messages, langue) {
   const s = flowState(messages);
   const ar = langue === "darija";
   if (s.autreCouleur) return `\n\n➡️ ÉTAPE IMPOSÉE : la cliente veut une autre couleur. N'appelle PAS l'outil. Réponds UNIQUEMENT : « ${ar ? "أشمن لون؟" : "Quelle couleur ?"} »`;
-  if (s.autreCoupe) return `\n\n➡️ ÉTAPE IMPOSÉE : la cliente veut une autre coupe. N'appelle PAS l'outil. Réponds UNIQUEMENT : « ${ar ? "شمن قصة: واسع، ديريكت ولا ضيق؟" : "Quelle coupe : large, droite ou étroite ?"} »`;
+  if (s.autreCoupe) return `\n\n➡️ ÉTAPE IMPOSÉE : la cliente veut une autre coupe. N'appelle PAS l'outil. Réponds UNIQUEMENT : « ${ar ? "شمن قصة: واسع، دروا ولا ضيق؟" : "Quelle coupe : large, droite ou étroite ?"} »`;
   // La cliente parle d'un pantalon (pas d'une question boutique) : on suit le déroulé dans l'ordre
   const users = messages.filter((m) => m.role === "user").map(textOf).filter((t) => t.trim());
   const last = users[users.length - 1] || "";
@@ -87,7 +87,7 @@ export function flowHint(messages, langue) {
   const questionBoutique = th && !/^Taille/.test(th);
   if (!questionBoutique) {
     const q = ar
-      ? { style: "أشمن نوع: كلاسيك ولا كاجوال / سبور؟", coupe: "شمن قصة: واسع، ديريكت ولا ضيق؟", couleur: "أشمن لون؟" }
+      ? { style: "أشمن نوع: كلاسيك ولا كاجوال / سبور؟", coupe: "شمن قصة: واسع، دروا ولا ضيق؟", couleur: "أشمن لون؟" }
       : { style: "Quel type de pantalon : classique ou casual / sport ?", coupe: "Quelle coupe : large, droite ou étroite ?", couleur: "Quelle couleur ?" };
     const next = !s.style ? "style" : !s.coupe ? "coupe" : !s.couleur ? "couleur" : null;
     if (next && !s.taille)
@@ -99,7 +99,7 @@ export function flowHint(messages, langue) {
 }
 
 // Réponse immédiate (sans IA) quand la cliente clique un bouton du déroulé : beaucoup plus rapide
-const SIMPLE = /^(classique|casual\s*\/\s*sport|كاجوال\s*\/\s*سبور|casual|sport|large|droite?|[ée]troite?|hiver|[ée]t[ée]|demi[- ]saison|peu importe|كلاسيك|كاجوال|سبور|واسع|ديريكت|ضيق|الشتا|الصيف|نص الموسم|كيفما كان)$/i;
+const SIMPLE = /^(classique|casual\s*\/\s*sport|كاجوال\s*\/\s*سبور|casual|sport|large|droite?|[ée]troite?|hiver|[ée]t[ée]|demi[- ]saison|peu importe|كلاسيك|كاجوال|سبور|واسع|ديريكت|دروا|ضيق|الشتا|الصيف|نص الموسم|كيفما كان)$/i;
 const Q = {
   fr: {
     style: "Quel type de pantalon : classique ou casual / sport ?",
@@ -112,7 +112,7 @@ const Q = {
   },
   ar: {
     style: "أشمن نوع: كلاسيك ولا كاجوال / سبور؟",
-    coupe: "شمن قصة: واسع، ديريكت ولا ضيق؟",
+    coupe: "شمن قصة: واسع، دروا ولا ضيق؟",
     couleur: "أشمن لون؟",
     saison: "لأي موسم: الشتا، نص الموسم ولا الصيف؟",
     taille: "شنو المقاس ديالك؟",
@@ -183,7 +183,7 @@ export function extractParams(messages) {
     else if (/classi|كلاسيك/.test(u)) out.style = "classique";
     else if (/casual|كاجوال/.test(u)) out.style = "casual";
     if (/étroit|etroit|fente|slim|cigarette|ضيق/.test(u)) out.type = "à fentes";
-    else if (/droit|ديريكت/.test(u)) out.type = "droit";
+    else if (/droit|ديريكت|دروا/.test(u)) out.type = "droit";
     else if (/large|palazzo|pantalon jupe|واسع/.test(u)) out.type = "large";
     if (familyOf(u0)) out.couleur = u.length <= 22 ? u0 : familyOf(u0);
     if (/demi|نص الموسم/.test(u)) out.saison = "demi-saison";
