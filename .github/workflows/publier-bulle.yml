@@ -1,0 +1,25 @@
+# Publie la bulle de chat de Lina (extension Shopify).
+# Nécessite le secret SHOPIFY_CLI_PARTNERS_TOKEN (Shopify Partners → Paramètres → Jetons CLI).
+name: Publier la bulle Lina
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "extensions/**"
+      - "shopify.app.toml"
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Publier l'extension
+        env:
+          SHOPIFY_CLI_PARTNERS_TOKEN: ${{ secrets.SHOPIFY_CLI_PARTNERS_TOKEN }}
+        run: npx shopify app deploy --allow-updates --client-id 046677114b1aaf838a41dc071a047cf6 --message "Publication automatique (${GITHUB_SHA::7})"
