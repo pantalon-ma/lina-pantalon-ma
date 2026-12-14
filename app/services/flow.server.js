@@ -107,7 +107,7 @@ const Q = {
     couleur: "Quelle couleur ?",
     saison: "Pour quelle saison : hiver, demi-saison ou été ?",
     taille: "Votre taille ?",
-    mesures: "Votre tour de hanches et votre tour de taille en cm ?",
+    mesures: "Votre tour de hanches et votre tour de taille en cm ? Comme ça, je vous propose seulement les modèles disponibles dans votre taille 😊",
     choixTaille: "Pas de souci 😊 Je calcule votre taille avec vos mesures, ou vous préférez voir les modèles d'abord ?",
   },
   ar: {
@@ -116,7 +116,7 @@ const Q = {
     couleur: "أشمن لون؟",
     saison: "لأي موسم: الشتا، نص الموسم ولا الصيف؟",
     taille: "شنو المقاس ديالك؟",
-    mesures: "شحال الدورة ديال الوراك و الدورة ديال الحزام بالسنتيم؟",
+    mesures: "شحال الدورة ديال الوراك و الدورة ديال الحزام بالسنتيم؟ باش نقترح عليك غير الموديلات اللي متوفرة فالمقاس ديالك 😊",
     choixTaille: "ماشي مشكل 😊 نحسب ليك المقاس من القياسات ديالك، ولا بغيتي تشوفي الموديلات أولا؟",
   },
 };
