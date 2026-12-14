@@ -1669,5 +1669,95 @@
     "b": 60
    }
   ]
+ },
+ {
+  "modeles": [
+   "Large Chaud - Simili Cuir Etirable"
+  ],
+  "jupe": false,
+  "elastique": true,
+  "tailles": [
+   {
+    "taille": "40",
+    "alias": null,
+    "a_min": 36,
+    "a_max": 46,
+    "b": 53,
+    "c": 33,
+    "longueur": 102
+   },
+   {
+    "taille": "42",
+    "alias": null,
+    "a_min": 38,
+    "a_max": 48,
+    "b": 55,
+    "c": 34,
+    "longueur": 102
+   },
+   {
+    "taille": "44",
+    "alias": null,
+    "a_min": 40,
+    "a_max": 50,
+    "b": 57,
+    "c": 35,
+    "longueur": 103
+   },
+   {
+    "taille": "46",
+    "alias": null,
+    "a_min": 42,
+    "a_max": 52,
+    "b": 59,
+    "c": 36,
+    "longueur": 104
+   },
+   {
+    "taille": "48",
+    "alias": null,
+    "a_min": 44,
+    "a_max": 54,
+    "b": 61,
+    "c": 37,
+    "longueur": 105
+   },
+   {
+    "taille": "50",
+    "alias": null,
+    "a_min": 46,
+    "a_max": 56,
+    "b": 63,
+    "c": 38,
+    "longueur": 106
+   },
+   {
+    "taille": "52",
+    "alias": null,
+    "a_min": 48,
+    "a_max": 58,
+    "b": 65,
+    "c": 39,
+    "longueur": 107
+   },
+   {
+    "taille": "54",
+    "alias": null,
+    "a_min": 50,
+    "a_max": 60,
+    "b": 67,
+    "c": 40,
+    "longueur": 108
+   },
+   {
+    "taille": "56",
+    "alias": null,
+    "a_min": 52,
+    "a_max": 62,
+    "b": 69,
+    "c": 41,
+    "longueur": 108
+   }
+  ]
  }
 ]
