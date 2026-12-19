@@ -363,9 +363,9 @@ export async function searchCatalog(shopOrigin, args = {}) {
     // casual et sport = un seul choix pour la cliente
     const okStyles = style === "casual" || style === "sport" ? ["casual", "sport"] : [style];
     // Casual large : certains classiques larges (gabardine, simili daim…) se portent aussi en casual,
-    // mais la flanelle drapée reste un classique. Ces classiques passent APRÈS les vrais casual / sport (milano, molleton…).
+    // mais les flanelles (drapée, légère) restent des classiques. Ces classiques passent APRÈS les vrais casual / sport (milano, molleton…).
     const casualLarge = okStyles.includes("casual") && /\blarge\b/i.test(String(args.type || ""));
-    const sameStyle = all.filter((p) => okStyles.includes(styleOf(p)) || (casualLarge && styleOf(p) === "classique" && keywordScore(p, "large") > 0 && !/flanelle drapee/.test(norm(p.title))));
+    const sameStyle = all.filter((p) => okStyles.includes(styleOf(p)) || (casualLarge && styleOf(p) === "classique" && keywordScore(p, "large") > 0 && !/flanelle/.test(norm(p.title))));
     if (sameStyle.length) emprunte = new Set(sameStyle.filter((p) => !okStyles.includes(styleOf(p))).map((p) => p.id));
     if (sameStyle.length) all = sameStyle;
   }

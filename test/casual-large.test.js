@@ -23,3 +23,15 @@ describe("casual large en hiver", () => {
     expect(r.products.map((p) => p.title).join()).toContain("Flanelle Drapée");
   });
 });
+describe("chaque style d'abord", () => {
+  it("casual : la flanelle légère n'est plus proposée", async () => {
+    prods.push({ id: "d", title: "Pantalon Femme - Classique Large à Bouton - Flanelle Légère", handle: "flanelle-legere", productType: "Classique", tags: [], availableForSale: true, collections: hiver, variants: { nodes: [v(4)] } });
+    const r = await searchCatalog("https://cl3.ma", { style: "casual", type: "large", couleur: "noir", taille: "54", saison: "hiver" });
+    expect(r.products.map((p) => p.title).join()).not.toContain("Flanelle");
+  });
+  it("classique : uniquement des classiques", async () => {
+    const r = await searchCatalog("https://cl4.ma", { style: "classique", type: "large", couleur: "noir", taille: "54", saison: "hiver" });
+    expect(r.products.length).toBeGreaterThan(0);
+    expect(r.products.every((p) => /Classique/.test(p.title))).toBe(true);
+  });
+});
