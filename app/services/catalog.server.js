@@ -357,13 +357,16 @@ export async function searchCatalog(shopOrigin, args = {}) {
   const veutJupe = /\bjupe\b/i.test(type) && !/pantalon\s+jupe/i.test(type);
   if (!veutJupe) all = all.filter((p) => !/^jupe\b/.test(cleanTitle(p.title)));
   else all = all.filter((p) => /^jupe\b/.test(cleanTitle(p.title))); // jupes du site uniquement
+  let emprunte = new Set(); // classiques proposés en casual : après les vrais casual / sport
   if (style) {
     // Casual en hiver : peu de modèles chauds → on ajoute le sport (molleton, milano)
     // casual et sport = un seul choix pour la cliente
     const okStyles = style === "casual" || style === "sport" ? ["casual", "sport"] : [style];
-    // Casual large : les classiques larges (gabardine, simili daim, flanelle drapée…) se portent aussi en casual
+    // Casual large : certains classiques larges (gabardine, simili daim…) se portent aussi en casual,
+    // mais la flanelle drapée reste un classique. Ces classiques passent APRÈS les vrais casual / sport (milano, molleton…).
     const casualLarge = okStyles.includes("casual") && /\blarge\b/i.test(String(args.type || ""));
-    const sameStyle = all.filter((p) => okStyles.includes(styleOf(p)) || (casualLarge && styleOf(p) === "classique" && keywordScore(p, "large") > 0));
+    const sameStyle = all.filter((p) => okStyles.includes(styleOf(p)) || (casualLarge && styleOf(p) === "classique" && keywordScore(p, "large") > 0 && !/flanelle drapee/.test(norm(p.title))));
+    if (sameStyle.length) emprunte = new Set(sameStyle.filter((p) => !okStyles.includes(styleOf(p))).map((p) => p.id));
     if (sameStyle.length) all = sameStyle;
   }
 
@@ -393,7 +396,7 @@ export async function searchCatalog(shopOrigin, args = {}) {
     list
       .map((p) => ({ p, s: scoreType(p), z: seasonScore(p, saisonVoulue) }))
       .filter((x) => x.s > 0)
-      .sort((a, b) => b.s - a.s || b.z - a.z || prioriteModele(b.p) - prioriteModele(a.p))
+      .sort((a, b) => b.s - a.s || emprunte.has(a.p.id) - emprunte.has(b.p.id) || b.z - a.z || prioriteModele(b.p) - prioriteModele(a.p))
       .map((x) => x.p);
 
   const saison = saisonVoulue === "hiver" ? "automne/hiver (modèles chauds proposés en premier)" : saisonVoulue === "demi" ? "demi-saison (modèles mi-saison proposés en premier)" : "printemps/été (modèles légers proposés en premier)";
